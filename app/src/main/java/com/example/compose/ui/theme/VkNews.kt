@@ -1,6 +1,7 @@
 package com.example.compose.ui.theme
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,15 +33,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.compose.R
+import com.example.compose.domain.FeedPost
+import com.example.compose.domain.StatisticType
 
 
 @Preview
 @Composable
 private fun Xpreview() {
     MyScreen()
-
 }
-
 
 @Composable
 fun MyScreen() {
@@ -69,21 +71,32 @@ fun MyScreen() {
             text = "",
             modifier = Modifier.padding(innerPadding)
         )
-        VkNewsCard()
+        VkNewsCard(feedPost = FeedPost())
     }
 }
 
 
 @Composable
-private fun VkNewsCard() {
-    Card {
+fun VkNewsCard(feedPost: FeedPost) {
+
+    val statistics = remember {
+        feedPost.statistic.associateBy { it.statisticType }
+            .mapValues { mutableIntStateOf(it.value.count) }
+    }
+
+    Card(modifier = Modifier.padding(8.dp)) {
         Spacer(modifier = Modifier.height(15.dp))
 
-        PostCard()
+        PostCard(
+            communityName = feedPost.communityName,
+            publicationDate = feedPost.publicationDate,
+            avatarResId = feedPost.avatarResId
+        )
 
-        Text("Lorem bla bla bla", fontSize = 20.sp, modifier = Modifier.padding(6.dp))
+        Text(feedPost.contentText, fontSize = 20.sp, modifier = Modifier.padding(6.dp))
+
         Image(
-            painter = painterResource(id = R.drawable.post_content_image),
+            painter = painterResource(id = feedPost.contentImageResId),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
@@ -91,13 +104,23 @@ private fun VkNewsCard() {
             contentScale = ContentScale.FillWidth
         )
 
-        Statistics()
+        Statistics(
+            statistics = statistics,
+            onStatClick = { type ->
+                when (type) {
+                    StatisticType.LIKES,
+                    StatisticType.COMMENTS,
+                    StatisticType.SHARES -> statistics[type]?.intValue = statistics[type]!!.intValue + 1
+                    else -> {}
+                }
+            }
+        )
     }
-
 }
 
+
 @Composable
-private fun PostCard() {
+fun PostCard(communityName: String, publicationDate: String, avatarResId: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -108,39 +131,46 @@ private fun PostCard() {
             modifier = Modifier
                 .size(50.dp)
                 .clip(CircleShape),
-            painter = painterResource(id = R.drawable.post_comunity_thumbnail),
+            painter = painterResource(id = avatarResId),
             contentDescription = null
         )
         Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = "kicked", fontSize = 15.sp)
-            Text(text = "14:00", fontSize = 10.sp)
+            Text(text = communityName, fontSize = 15.sp)
+            Text(text = publicationDate, fontSize = 10.sp)
         }
-        Image(
-            imageVector = Icons.Rounded.MoreVert,
-            contentDescription = null
-        )
+        Icon(Icons.Rounded.MoreVert, contentDescription = null)
     }
 }
 
+
 @Composable
-private fun Statistics() {
+fun Statistics(
+    statistics: Map<StatisticType, MutableIntState>,
+    onStatClick: (StatisticType) -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(6.dp)
     ) {
-        Row(modifier = Modifier.weight(6f)) {
-            IconAndText(R.drawable.ic_views_count, "916")
-        }
-        Row(modifier = Modifier.weight(2f)) {
-            IconAndText(R.drawable.ic_like, "7")
-        }
-        Row(modifier = Modifier.weight(2f)) {
-            IconAndText(R.drawable.ic_comment, "8")
-        }
-        Row(modifier = Modifier.weight(2f)) {
-            IconAndText(R.drawable.ic_share, "23")
+        StatisticType.entries.forEach { type ->
+            val icon = when (type) {
+                StatisticType.VIEWS -> R.drawable.ic_views_count
+                StatisticType.LIKES -> R.drawable.ic_like
+                StatisticType.COMMENTS -> R.drawable.ic_comment
+                StatisticType.SHARES -> R.drawable.ic_share
+            }
+            Row(
+                modifier = Modifier
+                    .weight(if (type == StatisticType.VIEWS) 6f else 2f)
+                    .clickable(enabled = type != StatisticType.VIEWS) {
+                        onStatClick(type)
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconAndText(icon, statistics[type]?.intValue.toString())
+            }
         }
     }
 }
