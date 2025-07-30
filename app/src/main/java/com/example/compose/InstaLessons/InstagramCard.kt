@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.InstaLessons
 
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
@@ -18,7 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,13 +29,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.compose.MainViewModel
 import com.example.compose.R
 
 @Composable
-fun LogoWithPosts(viewModel: MainViewModel) {
+fun LogoWithPosts(
+    model: InstagramModel,
+    onFollowClickListener : (InstagramModel) -> Unit
+    ) {
     Log.d("123456", "LogoWithPosts")
-    val isFollowed = viewModel.isFollowing.observeAsState(false)
+    val isFollowed : Boolean = model.isFollowing
 
     Card(
         shape = RoundedCornerShape(8.dp),
@@ -103,17 +104,19 @@ fun LogoWithPosts(viewModel: MainViewModel) {
                 )
                 Button(
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isFollowed.value) {
+                        containerColor = if (isFollowed) {
                             Color.Yellow.copy(alpha = 0.5f)
                         } else {
                             Color.Black
                         }
                     ),
-                    onClick = { viewModel.changeFollowState() }
+                    onClick = {
+                        onFollowClickListener(model)
+                    }
                 ) {
                     Log.d("123456", "Button")
 
-                    Text(text = if (isFollowed.value) "Unfollow" else "Follow")
+                    Text(text = if (isFollowed) "Unfollow" else "Follow")
                 }
             }
         }
