@@ -1,9 +1,11 @@
 package com.example.compose.ui.theme
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,16 +30,15 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +50,7 @@ import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
 import com.example.compose.domain.StatisticType
+import kotlinx.coroutines.delay
 
 
 @Preview
@@ -59,7 +60,7 @@ private fun Preview() {
     MyScreen(viewModel)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyScreen(viewModel: MainViewModel) {
     val posts by viewModel.feedPosts.collectAsState()
@@ -81,34 +82,50 @@ fun MyScreen(viewModel: MainViewModel) {
         }
     ) { padding ->
         LazyColumn(modifier = Modifier.padding(padding)) {
-            items(posts, key = { it.id }) { post ->
-                val state = rememberSwipeToDismissBoxState(confirmValueChange = { new ->
-                    if (new == SwipeToDismissBoxValue.EndToStart) {
-                        viewModel.deletePost(post.id)
-                        true
-                    } else false
-                })
+            items(
+                items = posts,
+                key = { it.id }
+            ) { post ->
+                val visible = remember { mutableStateOf(true) }
 
-                SwipeToDismissBox(
-                    state = state,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    backgroundContent = {
+                val state = rememberSwipeToDismissBoxState(
+                    confirmValueChange = { newValue ->
+                        if (newValue == SwipeToDismissBoxValue.EndToStart) {
+                            visible.value = false
+                            true
+                        } else false
                     }
+                )
+
+                AnimatedVisibility(
+                    visible = visible.value,
+                    exit = fadeOut() + shrinkVertically(),
                 ) {
-                    VkNewsCard(
-                        feedPost = post,
-                        onStatisticClick = { type ->
-                            viewModel.onStatisticClick(post.id, type)
-                        }
-                    )
+                    SwipeToDismissBox(
+                        state = state,
+                        backgroundContent = {},
+                        modifier = Modifier
+                            .animateItemPlacement()
+                    ) {
+                        VkNewsCard(
+                            feedPost = post,
+                            onStatisticClick = { type ->
+                                viewModel.onStatisticClick(post.id, type)
+                            }
+                        )
+                    }
+                }
+
+                if (!visible.value) {
+                    LaunchedEffect(Unit) {
+                        delay(300)
+                        viewModel.deletePost(post.id)
+                    }
                 }
             }
         }
     }
 }
-
 
 @Composable
 fun VkNewsCard(
