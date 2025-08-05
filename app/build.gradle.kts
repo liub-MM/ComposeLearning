@@ -47,6 +47,8 @@ dependencies {
 
     implementation("androidx.compose.runtime:runtime-livedata:1.8.3")
 
+    implementation("androidx.navigation:navigation-compose:2.9.3")
+
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

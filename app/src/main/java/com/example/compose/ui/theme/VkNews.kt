@@ -1,8 +1,6 @@
 package com.example.compose.ui.theme
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -25,112 +23,151 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.compose.MainViewModel
 import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
 import com.example.compose.domain.StatisticType
-import kotlinx.coroutines.delay
+import com.example.compose.navigation.AppNavGraph
+import com.example.compose.navigation.rememberNavigationState
 
 
 @Preview
 @Composable
 private fun Preview() {
-    val viewModel = MainViewModel()
-    MyScreen(viewModel)
+    //val viewModel = MainViewModel()
+    //MyScreen(viewModel)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyScreen(viewModel: MainViewModel) {
-    val posts by viewModel.feedPosts.collectAsState()
-    val items = listOf(NavigationItem.Home, NavigationItem.Favourite, NavigationItem.Profile)
-    val selected = remember { mutableIntStateOf(0) }
+    val uiState by viewModel.uiState.collectAsState()
+
+    MainScreen(
+        viewModel = viewModel,
+        uiState = uiState
+    )
+}
+
+
+@Composable
+private fun MainScreen(viewModel: MainViewModel, uiState: UiState) {
+    val navigationState = rememberNavigationState()
 
     Scaffold(
         bottomBar = {
             NavigationBar {
-                items.forEachIndexed { idx, nav ->
+                val navBackStackEntry by navigationState.navHostController.currentBackStackEntryAsState()
+                val currentRoute = navBackStackEntry?.destination?.route
+
+                val items = listOf(
+                    NavigationItem.Home,
+                    NavigationItem.Favourite,
+                    NavigationItem.Profile
+                )
+
+                items.forEach { item ->
                     NavigationBarItem(
-                        selected = idx == selected.intValue,
-                        onClick = { selected.intValue = idx },
-                        icon = { Icon(nav.icon, contentDescription = null) },
-                        label = { Text(stringResource(nav.titleResId)) }
+                        selected = currentRoute == item.screen.route,
+                        onClick = {
+                            navigationState.navigateTo(route = item.screen.route)
+                        },
+                        icon = { Icon(item.icon, contentDescription = null) },
+                        label = { Text(stringResource(item.titleResId)) }
                     )
                 }
             }
         }
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding)) {
-            items(
-                items = posts,
-                key = { it.id }
-            ) { post ->
-                val visible = remember { mutableStateOf(true) }
 
-                val state = rememberSwipeToDismissBoxState(
-                    confirmValueChange = { newValue ->
-                        if (newValue == SwipeToDismissBoxValue.EndToStart) {
-                            visible.value = false
-                            true
-                        } else false
-                    }
-                )
-
-                AnimatedVisibility(
-                    visible = visible.value,
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    SwipeToDismissBox(
-                        state = state,
-                        backgroundContent = {},
-                        modifier = Modifier
-                            .animateItemPlacement()
-                    ) {
-                        VkNewsCard(
-                            feedPost = post,
-                            onStatisticClick = { type ->
-                                viewModel.onStatisticClick(post.id, type)
+        AppNavGraph(
+            navController = navigationState.navHostController,
+            favouriteScreenContent = {
+                TextCounter("Favourite", uiState.favouriteCount) {
+                    viewModel.incrementFavouriteCount()
+                }
+            },
+            homeScreenContent = {
+                when (val homeState = uiState.homeState) {
+                    is HomeScreenState.Posts -> {
+                        LazyColumn(modifier = Modifier.padding(padding)) {
+                            items(
+                                items = homeState.posts,
+                                key = { it.id }
+                            ) { post ->
+                                // наприклад:
+                                VkNewsCard(
+                                    feedPost = post,
+                                    onStatisticClick = { type ->
+                                        viewModel.onStatisticClick(post.id, type)
+                                    },
+                                    onCommentsClick = {
+                                        viewModel.openComments(post)
+                                    }
+                                )
                             }
+                        }
+                    }
+
+                    is HomeScreenState.Comments -> {
+                        CommentsScreen(
+                            feedPost = homeState.feedPost,
+                            comments = homeState.comments,
+                            onBack = { viewModel.onBackFromComments() }
                         )
+                        BackHandler {
+                            viewModel.onBackFromComments()
+                        }
+                    }
+
+                    is HomeScreenState.Initial -> {
+                        Text("Loading...")
                     }
                 }
-
-                if (!visible.value) {
-                    LaunchedEffect(Unit) {
-                        delay(300)
-                        viewModel.deletePost(post.id)
-                    }
+            },
+            profileScreenContent = {
+                TextCounter("Profile", uiState.profileCount) {
+                    viewModel.incrementProfileCount()
                 }
             }
-        }
+        )
     }
 }
+
+
+@Composable
+private fun TextCounter(name: String, count: Int, onClick: () -> Unit) {
+    Text(
+        modifier = Modifier
+            .padding(50.dp)
+            .clickable { onClick() },
+        text = "$name Count: $count",
+        color = Color.Black
+    )
+}
+
 
 @Composable
 fun VkNewsCard(
     feedPost: FeedPost,
     onStatisticClick: (StatisticType) -> Unit,
+    onCommentsClick: () -> Unit,
 ) {
     Card(modifier = Modifier.padding(8.dp)) {
         Spacer(modifier = Modifier.height(15.dp))
@@ -154,7 +191,8 @@ fun VkNewsCard(
 
         Statistics(
             statisticItems = feedPost.statistic,
-            onStatClick = onStatisticClick
+            onStatClick = onStatisticClick,
+            onCommentsClick = onCommentsClick
         )
     }
 }
@@ -188,6 +226,7 @@ fun PostCard(communityName: String, publicationDate: String, avatarResId: Int) {
 fun Statistics(
     statisticItems: List<StatisticItem>,
     onStatClick: (StatisticType) -> Unit,
+    onCommentsClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -201,11 +240,16 @@ fun Statistics(
                 StatisticType.COMMENTS -> R.drawable.ic_comment
                 StatisticType.SHARES -> R.drawable.ic_share
             }
+
             Row(
                 modifier = Modifier
                     .weight(if (item.statisticType == StatisticType.VIEWS) 6f else 2f)
-                    .clickable(enabled = item.statisticType != StatisticType.VIEWS) {
-                        onStatClick(item.statisticType)
+                    .clickable {
+                        if (item.statisticType == StatisticType.COMMENTS) {
+                            onCommentsClick()
+                        } else {
+                            onStatClick(item.statisticType)
+                        }
                     },
                 verticalAlignment = Alignment.CenterVertically
             ) {
