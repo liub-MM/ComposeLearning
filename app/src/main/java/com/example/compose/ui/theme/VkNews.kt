@@ -1,6 +1,5 @@
 package com.example.compose.ui.theme
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -25,8 +24,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +39,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.compose.MainViewModel
+import com.example.compose.FavouriteViewModel
+import com.example.compose.NewsFeedViewModel
+import com.example.compose.ProfileViewModel
 import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
@@ -56,19 +61,26 @@ private fun Preview() {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun MyScreen(viewModel: MainViewModel) {
-    val uiState by viewModel.uiState.collectAsState()
+fun MyScreen() {
 
-    MainScreen(
-        viewModel = viewModel,
-        uiState = uiState
-    )
+    MainScreen()
 }
 
 
 @Composable
-private fun MainScreen(viewModel: MainViewModel, uiState: UiState) {
+private fun MainScreen() {
     val navigationState = rememberNavigationState()
+
+    val homeViewModel: NewsFeedViewModel = viewModel()
+    val favouriteViewModel: FavouriteViewModel = viewModel()
+    val profileViewModel: ProfileViewModel = viewModel()
+
+    val homeState by homeViewModel.screenState.collectAsState()
+    val favouriteCount by favouriteViewModel.count.collectAsState()
+    val profileCount by profileViewModel.count.collectAsState()
+
+    val commentsToPost = remember { mutableStateOf<FeedPost?>(null) }
+
 
     Scaffold(
         bottomBar = {
@@ -94,45 +106,45 @@ private fun MainScreen(viewModel: MainViewModel, uiState: UiState) {
                 }
             }
         }
-    ) { padding ->
+    )  { padding ->
 
         AppNavGraph(
             navController = navigationState.navHostController,
             favouriteScreenContent = {
-                TextCounter("Favourite", uiState.favouriteCount) {
-                    viewModel.incrementFavouriteCount()
+                TextCounter("Favourite", favouriteCount) {
+                    favouriteViewModel.increment()
+                }
+            },
+            profileScreenContent = {
+                TextCounter("Profile", profileCount) {
+                    profileViewModel.increment()
                 }
             },
             homeScreenContent = {
-                when (val homeState = uiState.homeState) {
+                when (homeState) {
                     is HomeScreenState.Posts -> {
-                        LazyColumn(modifier = Modifier.padding(padding)) {
-                            items(
-                                items = homeState.posts,
-                                key = { it.id }
-                            ) { post ->
-                                // наприклад:
-                                VkNewsCard(
-                                    feedPost = post,
-                                    onStatisticClick = { type ->
-                                        viewModel.onStatisticClick(post.id, type)
-                                    },
-                                    onCommentsClick = {
-                                        viewModel.openComments(post)
-                                    }
-                                )
+                        val posts = (homeState as HomeScreenState.Posts).posts
+                        if (commentsToPost.value == null) {
+                            LazyColumn(modifier = Modifier.padding(padding)) {
+                                items(posts, key = { it.id }) { post ->
+                                    VkNewsCard(
+                                        feedPost = post,
+                                        onStatisticClick = { type ->
+                                            homeViewModel.onStatisticClick(post.id, type)
+                                        },
+                                        onCommentsClick = {
+                                            commentsToPost.value = post
+                                        }
+                                    )
+                                }
                             }
-                        }
-                    }
-
-                    is HomeScreenState.Comments -> {
-                        CommentsScreen(
-                            feedPost = homeState.feedPost,
-                            comments = homeState.comments,
-                            onBack = { viewModel.onBackFromComments() }
-                        )
-                        BackHandler {
-                            viewModel.onBackFromComments()
+                        } else {
+                            CommentsScreen(
+                                feedPost = commentsToPost.value!!,
+                                onBack = {
+                                    commentsToPost.value = null
+                                }
+                            )
                         }
                     }
 
@@ -140,12 +152,8 @@ private fun MainScreen(viewModel: MainViewModel, uiState: UiState) {
                         Text("Loading...")
                     }
                 }
-            },
-            profileScreenContent = {
-                TextCounter("Profile", uiState.profileCount) {
-                    viewModel.incrementProfileCount()
-                }
             }
+
         )
     }
 }

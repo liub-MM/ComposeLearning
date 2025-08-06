@@ -12,6 +12,8 @@ fun AppNavGraph(
     favouriteScreenContent: @Composable () -> Unit,
     profileScreenContent: @Composable () -> Unit,
 ) {
+
+
     NavHost(
         navController = navController,
         startDestination = Screen.NewsFeed.route
@@ -25,5 +27,10 @@ fun AppNavGraph(
         composable(Screen.Profile.route) {
             profileScreenContent()
         }
+        composable("comments/{postId}") { backStackEntry ->
+
+
+        }
     }
 }
+

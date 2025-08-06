@@ -23,7 +23,7 @@ import com.example.compose.ui.theme.MyScreen
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel by viewModels<MainViewModel>()
+    private val viewModel by viewModels<NewsFeedViewModel>()
     private val instaViewModel by viewModels<InstaViewModel>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(color = Color.White)
                 ) {
-                   MyScreen(viewModel)
+                   MyScreen()
                 }
             }
 
@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
     private fun Test() {
         LazyColumn {
             items(100) {
-                MyScreen(viewModel =viewModel)
+                MyScreen()
             }
         }
 
