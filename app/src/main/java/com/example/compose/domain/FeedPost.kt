@@ -3,6 +3,7 @@ package com.example.compose.domain
 import com.example.compose.R
 
 data class FeedPost(
+    val id :Int = 0,
     val communityName : String = "kicked",
     val publicationDate : String = "14:00",
     val avatarResId : Int = R.drawable.post_comunity_thumbnail,

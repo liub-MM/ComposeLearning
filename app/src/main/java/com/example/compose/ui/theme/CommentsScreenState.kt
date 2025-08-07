@@ -1,0 +1,12 @@
+package com.example.compose.ui.theme
+
+import com.example.compose.domain.FeedPost
+import com.example.compose.domain.PostComment
+
+sealed class CommentsScreenState {
+    object Initial : CommentsScreenState()
+    data class Comments(
+        val feedPost: FeedPost,
+        val comments: List<PostComment>,
+    ) : CommentsScreenState()
+}
