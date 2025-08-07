@@ -1,5 +1,6 @@
 package com.example.compose.ui.theme
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.compose.CommentsViewModel
+import com.example.compose.CommentsViewModelFactory
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.PostComment
 
@@ -38,11 +40,11 @@ fun CommentsScreen(
     feedPost: FeedPost,
     onBack: () -> Unit,
 ) {
-    val viewModel: CommentsViewModel = viewModel()
+    val viewModel: CommentsViewModel = viewModel(factory = CommentsViewModelFactory(feedPost))
 
-    LaunchedEffect(feedPost.id) {
+  /*  LaunchedEffect(feedPost.id) {
         viewModel.loadComments(feedPost)
-    }
+    }*/
 
     val screenState = viewModel.screenState.observeAsState(CommentsScreenState.Initial)
     val currentState = screenState.value

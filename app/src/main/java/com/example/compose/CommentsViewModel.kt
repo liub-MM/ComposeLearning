@@ -7,7 +7,10 @@ import com.example.compose.domain.FeedPost
 import com.example.compose.domain.PostComment
 import com.example.compose.ui.theme.CommentsScreenState
 
-class CommentsViewModel : ViewModel() {
+class CommentsViewModel(
+    feedPost: FeedPost
+) : ViewModel() {
+
 
     private val _screenState = MutableLiveData<CommentsScreenState>(CommentsScreenState.Initial)
     val screenState: LiveData<CommentsScreenState> = _screenState
@@ -21,6 +24,9 @@ class CommentsViewModel : ViewModel() {
         _screenState.value = CommentsScreenState.Initial
     }
 
+    init {
+        loadComments(feedPost)
+    }
      fun generateCommentsForPost(post: FeedPost): List<PostComment> {
         return List(15) { i ->
             PostComment(
