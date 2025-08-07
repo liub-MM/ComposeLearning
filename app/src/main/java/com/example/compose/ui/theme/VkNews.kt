@@ -24,7 +24,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.compose.FavouriteViewModel
 import com.example.compose.NewsFeedViewModel
@@ -49,6 +49,7 @@ import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
 import com.example.compose.domain.StatisticType
 import com.example.compose.navigation.AppNavGraph
+import com.example.compose.navigation.Screen
 import com.example.compose.navigation.rememberNavigationState
 
 
@@ -85,6 +86,7 @@ private fun MainScreen() {
     Scaffold(
         bottomBar = {
             NavigationBar {
+
                 val navBackStackEntry by navigationState.navHostController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
@@ -95,8 +97,11 @@ private fun MainScreen() {
                 )
 
                 items.forEach { item ->
+                    val selected = navBackStackEntry?.destination?.hierarchy?.any {
+                        it.route == item.screen.route
+                    } ?: false
                     NavigationBarItem(
-                        selected = currentRoute == item.screen.route,
+                        selected = selected,
                         onClick = {
                             navigationState.navigateTo(route = item.screen.route)
                         },
@@ -106,7 +111,7 @@ private fun MainScreen() {
                 }
             }
         }
-    )  { padding ->
+    ) { padding ->
 
         AppNavGraph(
             navController = navigationState.navHostController,
@@ -120,38 +125,39 @@ private fun MainScreen() {
                     profileViewModel.increment()
                 }
             },
-            homeScreenContent = {
+            newsFeedScreenContent = {
                 when (homeState) {
                     is HomeScreenState.Posts -> {
                         val posts = (homeState as HomeScreenState.Posts).posts
-                        if (commentsToPost.value == null) {
-                            LazyColumn(modifier = Modifier.padding(padding)) {
-                                items(posts, key = { it.id }) { post ->
-                                    VkNewsCard(
-                                        feedPost = post,
-                                        onStatisticClick = { type ->
-                                            homeViewModel.onStatisticClick(post.id, type)
-                                        },
-                                        onCommentsClick = {
-                                            commentsToPost.value = post
-                                        }
-                                    )
-                                }
+                        LazyColumn(modifier = Modifier.padding(padding)) {
+                            items(posts, key = { it.id }) { post ->
+                                VkNewsCard(
+                                    feedPost = post,
+                                    onStatisticClick = { type ->
+                                        homeViewModel.onStatisticClick(post.id, type)
+                                    },
+                                    onCommentsClick = {
+                                        commentsToPost.value = post
+                                        navigationState.navigateToComments()
+                                    }
+                                )
                             }
-                        } else {
-                            CommentsScreen(
-                                feedPost = commentsToPost.value!!,
-                                onBack = {
-                                    commentsToPost.value = null
-                                }
-                            )
                         }
+
                     }
 
                     is HomeScreenState.Initial -> {
                         Text("Loading...")
                     }
                 }
+            },
+            commentsScreenContent = {
+                CommentsScreen(
+                    feedPost = commentsToPost.value!!,
+                    onBack = {
+                        navigationState.navHostController.popBackStack()
+                    }
+                )
             }
 
         )
