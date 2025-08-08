@@ -80,7 +80,7 @@ private fun MainScreen() {
     val favouriteCount by favouriteViewModel.count.collectAsState()
     val profileCount by profileViewModel.count.collectAsState()
 
-    val commentsToPost = remember { mutableStateOf<FeedPost?>(null) }
+  //  val commentsToPost = remember { mutableStateOf<FeedPost?>(null) }
 
 
     Scaffold(
@@ -137,8 +137,7 @@ private fun MainScreen() {
                                         homeViewModel.onStatisticClick(post.id, type)
                                     },
                                     onCommentsClick = {
-                                        commentsToPost.value = post
-                                        navigationState.navigateToComments()
+                                       navigationState.navigateToComments(post)
                                     }
                                 )
                             }
@@ -151,9 +150,9 @@ private fun MainScreen() {
                     }
                 }
             },
-            commentsScreenContent = {
+            commentsScreenContent = { feedPost ->
                 CommentsScreen(
-                    feedPost = commentsToPost.value!!,
+                    feedPost = feedPost,
                     onBack = {
                         navigationState.navHostController.popBackStack()
                     }
