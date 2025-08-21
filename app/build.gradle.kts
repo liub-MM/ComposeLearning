@@ -3,7 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
-
 android {
     namespace = "com.example.compose"
     compileSdk = 36
@@ -14,6 +13,12 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        applicationId = "com.example.compose"
+
+        manifestPlaceholders["VKIDRedirectScheme"] = "vk54055656"
+        manifestPlaceholders["VKIDRedirectHost"] = "vk.com"
+        manifestPlaceholders["VKIDClientID"] = "54055656"
+        manifestPlaceholders["VKIDClientSecret"] = "b74wIYchvTD5BXbnShd2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -30,6 +35,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+
+        isCoreLibraryDesugaringEnabled = true
+
     }
     kotlinOptions {
         jvmTarget = "11"
@@ -45,7 +53,11 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
-    implementation("androidx.compose.runtime:runtime-livedata:1.8.3")
+    implementation("com.vk.id:vkid:2.4.0")
+   coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+
+    implementation("androidx.compose.runtime:runtime-livedata:1.9.0")
 
     implementation("androidx.navigation:navigation-compose:2.9.3")
 
