@@ -1,13 +1,12 @@
-package com.example.compose
+package com.example.compose.presentation.news
 
 import androidx.lifecycle.ViewModel
+import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
 import com.example.compose.domain.StatisticType
-import com.example.compose.ui.theme.HomeScreenState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 
 class NewsFeedViewModel : ViewModel() {
 
@@ -50,5 +49,3 @@ class NewsFeedViewModel : ViewModel() {
             )
         }
     }
-
-

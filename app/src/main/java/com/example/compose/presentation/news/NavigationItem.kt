@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.presentation.news
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite

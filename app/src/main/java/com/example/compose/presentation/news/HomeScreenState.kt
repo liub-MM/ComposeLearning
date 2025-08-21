@@ -1,7 +1,6 @@
-package com.example.compose.ui.theme
+package com.example.compose.presentation.news
 
 import com.example.compose.domain.FeedPost
-import com.example.compose.domain.PostComment
 
 sealed class HomeScreenState {
     object Initial : HomeScreenState()

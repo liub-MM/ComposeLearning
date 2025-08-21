@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.presentation.news
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -26,8 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,15 +40,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.compose.FavouriteViewModel
-import com.example.compose.NewsFeedViewModel
+import com.example.compose.presentation.news.NewsFeedViewModel
 import com.example.compose.ProfileViewModel
 import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
 import com.example.compose.domain.StatisticType
 import com.example.compose.navigation.AppNavGraph
-import com.example.compose.navigation.Screen
 import com.example.compose.navigation.rememberNavigationState
+import com.example.compose.presentation.comments.CommentsScreen
 
 
 @Preview

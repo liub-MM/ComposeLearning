@@ -61,6 +61,9 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.9.3")
 
+    implementation("com.google.code.gson:gson:2.11.0")
+
+
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

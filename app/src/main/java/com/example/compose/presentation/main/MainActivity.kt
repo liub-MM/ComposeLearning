@@ -1,11 +1,10 @@
-package com.example.compose
+package com.example.compose.presentation.main
 
 /*import com.vk.api.sdk.VK
 import com.vk.api.sdk.auth.VKAuthenticationResult
 import com.vk.api.sdk.auth.VKScope*/
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -17,17 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.compose.InstaLessons.InstaViewModel
-import com.example.compose.ui.theme.AuthState
+import com.example.compose.presentation.news.NewsFeedViewModel
 import com.example.compose.ui.theme.ComposeTheme
-import com.example.compose.ui.theme.LoginScreen
-import com.example.compose.ui.theme.MyScreen
+import com.example.compose.presentation.news.MyScreen
 import com.vk.id.AccessToken
 import com.vk.id.VKID
 import com.vk.id.VKIDAuthFail
 import com.vk.id.auth.VKIDAuthCallback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -61,10 +58,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    is AuthState.NotAuth -> {
-                        throw RuntimeException("")
-                    }
-
+                    is AuthState.NotAuth,
                     is AuthState.Initial -> {
                         LoginScreen(
                             onLoginClick = {

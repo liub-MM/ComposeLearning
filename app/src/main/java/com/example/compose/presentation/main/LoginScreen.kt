@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.presentation.main
 
 import android.R
 import androidx.compose.foundation.Image

@@ -1,11 +1,10 @@
-package com.example.compose
+package com.example.compose.presentation.comments
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.PostComment
-import com.example.compose.ui.theme.CommentsScreenState
 
 class CommentsViewModel(
     feedPost: FeedPost

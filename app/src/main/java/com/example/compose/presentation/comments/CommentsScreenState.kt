@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.presentation.comments
 
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.PostComment

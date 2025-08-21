@@ -1,4 +1,4 @@
-package com.example.compose
+package com.example.compose.presentation.comments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
