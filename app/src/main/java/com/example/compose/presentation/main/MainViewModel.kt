@@ -1,6 +1,7 @@
 package com.example.compose.presentation.main
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -18,13 +19,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TOKEN_KEY = "vkid_token"
-        private const val MILLIS_CUTOFF = 1_000_000_000_000L // якщо менше — це секунди
+        private const val MILLIS_CUTOFF = 1_000_000_000_000L
     }
 
     init {
         val json = storage.getString(TOKEN_KEY)
         if (json != null) {
             val token = gson.fromJson(json, AccessToken::class.java)
+            Log.d("MAin", "Token: ${token.token.toString()}")
             if (token != null && !token.isExpired()) {
                 _authState.value = AuthState.Auth
             } else {
@@ -36,7 +38,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun AccessToken.expiresAtMillis(): Long {
-        val t = this.expireTime // НЕ "expireTIme" 😉
+        val t = this.expireTime
         return if (t < MILLIS_CUTOFF) t * 1000 else t
     }
 

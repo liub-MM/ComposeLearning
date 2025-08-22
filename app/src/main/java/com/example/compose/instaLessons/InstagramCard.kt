@@ -1,4 +1,4 @@
-package com.example.compose.InstaLessons
+package com.example.compose.instaLessons
 
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
@@ -18,7 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -135,13 +134,8 @@ private fun TwoBoxes(count: String, name: String) {
             name,
             modifier = Modifier.padding(top = 4.dp),
             fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
+
+                    fontWeight = FontWeight.Bold
         )
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewLogoWithPosts() {
-    //LogoWithPosts()
 }

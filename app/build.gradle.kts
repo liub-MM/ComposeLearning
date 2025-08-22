@@ -63,6 +63,11 @@ dependencies {
 
     implementation("com.google.code.gson:gson:2.11.0")
 
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:5.1.0")
+
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

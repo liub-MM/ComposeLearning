@@ -1,4 +1,4 @@
-package com.example.compose.InstaLessons
+package com.example.compose.instaLessons
 
 data class InstagramModel(
     val id :Int,

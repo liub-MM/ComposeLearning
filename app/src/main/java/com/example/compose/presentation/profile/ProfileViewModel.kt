@@ -1,10 +1,10 @@
-package com.example.compose
+package com.example.compose.presentation.profile
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class FavouriteViewModel : ViewModel() {
+class ProfileViewModel : ViewModel() {
     private val _count = MutableStateFlow(0)
     val count: StateFlow<Int> = _count
 
@@ -12,4 +12,3 @@ class FavouriteViewModel : ViewModel() {
         _count.value++
     }
 }
-

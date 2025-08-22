@@ -15,7 +15,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.compose.InstaLessons.InstaViewModel
+import com.example.compose.instaLessons.InstagramViewModel
 import com.example.compose.presentation.news.NewsFeedViewModel
 import com.example.compose.ui.theme.ComposeTheme
 import com.example.compose.presentation.news.MyScreen
@@ -30,7 +30,7 @@ import kotlinx.coroutines.Dispatchers
 class MainActivity : ComponentActivity() {
 
     private val newsFeedViewModel by viewModels<NewsFeedViewModel>()
-    private val instaViewModel by viewModels<InstaViewModel>()
+    private val instagramViewModel by viewModels<InstagramViewModel>()
 
     private val scope = CoroutineScope(Dispatchers.Main)
 

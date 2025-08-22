@@ -39,9 +39,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.compose.FavouriteViewModel
+import com.example.compose.presentation.favourite.FavouriteViewModel
 import com.example.compose.presentation.news.NewsFeedViewModel
-import com.example.compose.ProfileViewModel
+import com.example.compose.presentation.profile.ProfileViewModel
 import com.example.compose.R
 import com.example.compose.domain.FeedPost
 import com.example.compose.domain.StatisticItem
