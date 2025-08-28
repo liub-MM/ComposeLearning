@@ -1,29 +1,27 @@
-package com.example.compose
+package com.example.compose.presentation.reddit
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.compose.data.ApiFactory
-import com.example.compose.data.ApiService
 import com.example.compose.data.RedditPost
+import com.example.compose.data.network.ApiFactory
+import com.example.compose.data.repository.RedditRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
 
 class RedditViewModel : ViewModel() {
 
     private val _posts = MutableStateFlow<List<RedditPost>>(emptyList())
     val posts: StateFlow<List<RedditPost>> = _posts
 
-    fun loadPosts(subreddit: String = "androiddev") {
+    val repository = RedditRepository()
+
+    fun loadPosts(subreddit: String = "kotlin") {
         viewModelScope.launch {
             try {
-                val response = ApiFactory.api.getPosts(subreddit, limit = 10)
-                if (response.isSuccessful) {
-                    val body = response.body()
-                    _posts.value = body?.data?.children?.map { it.data } ?: emptyList()
-                }
+                val posts = repository.loadPosts(subreddit)
+                _posts.value = posts
             } catch (e: Exception) {
                 Log.d("RedditViewModel", "Exception: ${e.message}", e)
                 _posts.value = emptyList()

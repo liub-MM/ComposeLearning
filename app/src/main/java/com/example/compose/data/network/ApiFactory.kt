@@ -1,5 +1,4 @@
-package com.example.compose.data
-import okhttp3.OkHttpClient
+package com.example.compose.data.network
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import kotlin.getValue

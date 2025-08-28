@@ -1,4 +1,4 @@
-package com.example.compose
+package com.example.compose.presentation.comments
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
