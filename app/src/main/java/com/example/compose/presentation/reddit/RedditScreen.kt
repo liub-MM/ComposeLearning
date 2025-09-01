@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,21 +25,32 @@ import androidx.compose.ui.unit.dp
 import com.example.compose.R
 import com.example.compose.data.RedditPost
 
+
 @Composable
-fun RedditScreen(posts: List<RedditPost>) {
+fun RedditScreen(
+    posts: List<RedditPost>,
+    onLogoutClick: () -> Unit,
+    onCommentsClick: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier
             .padding(10.dp)
     ) {
         items(posts) { post ->
-            RedditPostCard(post)
+            RedditPostCard(post, onCommentsClick = {onCommentsClick()} )
         }
+    }
+    Button(onClick = { onLogoutClick() }) {
+        Text("Logout", modifier = Modifier.padding(5.dp))
     }
 }
 
 
 @Composable
-private fun RedditPostCard(post: RedditPost) {
+private fun RedditPostCard(
+    post: RedditPost,
+    onCommentsClick: () -> Unit
+    ) {
     Column() {
         Card(
             modifier = Modifier
@@ -71,12 +83,17 @@ private fun RedditPostCard(post: RedditPost) {
                     .fillMaxWidth()
                     .padding(8.dp)
             ) {
-                Image(
-                    modifier = Modifier.size(30.dp),
-                    painter = painterResource(R.drawable.ic_comment),
-                    contentDescription = null
-                )
-                Text(" comments")
+                Button(
+                    onClick = onCommentsClick
+                ) {
+                    Image(
+                        modifier = Modifier.size(30.dp),
+                        painter = painterResource(R.drawable.ic_comment),
+                        contentDescription = null
+                    )
+                    Text(" comments")
+
+                }
 
             }
         }

@@ -1,23 +1,23 @@
 package com.example.compose.data.network
+
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.create
 import kotlin.getValue
 
 object ApiFactory {
-    val api: ApiService by lazy {
-        /*val logging = HttpLoggingInterceptor().apply {
+
+   /* private val okHttpClient = OkHttpClient.Builder()
+        .addInterceptor(HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
-        }
-        val client = OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .build()
-*/
-        Retrofit.Builder()
-            .baseUrl("https://www.reddit.com/")
+        })
+        .build()*/
+    private val retrofit = Retrofit.Builder()
+        .baseUrl("https://www.reddit.com/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
 
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(ApiService::class.java)
-    }
 
+    val api: ApiService = retrofit.create()
 }
