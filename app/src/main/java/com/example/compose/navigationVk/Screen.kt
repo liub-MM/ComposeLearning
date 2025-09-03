@@ -1,4 +1,4 @@
-package com.example.compose.navigation
+package com.example.compose.navigationVk
 
 sealed class Screen(
     val route: String,

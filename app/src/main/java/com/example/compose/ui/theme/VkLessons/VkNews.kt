@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.ui.theme.VkLessons
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -24,7 +24,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,15 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.compose.FavouriteViewModel
-import com.example.compose.NewsFeedViewModel
-import com.example.compose.ProfileViewModel
 import com.example.compose.R
-import com.example.compose.domain.FeedPost
-import com.example.compose.domain.StatisticItem
-import com.example.compose.domain.StatisticType
-import com.example.compose.navigation.AppNavGraph
-import com.example.compose.navigation.rememberNavigationState
+import com.example.compose.domain.VkLessons.FeedPost
+import com.example.compose.domain.VkLessons.StatisticItem
+import com.example.compose.domain.VkLessons.StatisticType
+import com.example.compose.navigationVk.AppNavGraph
+import com.example.compose.navigationVk.rememberNavigationState
 
 
 @Preview

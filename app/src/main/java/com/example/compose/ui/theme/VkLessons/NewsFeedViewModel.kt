@@ -1,13 +1,12 @@
-package com.example.compose
+package com.example.compose.ui.theme.VkLessons
 
 import androidx.lifecycle.ViewModel
-import com.example.compose.domain.FeedPost
-import com.example.compose.domain.StatisticItem
-import com.example.compose.domain.StatisticType
-import com.example.compose.ui.theme.HomeScreenState
+import com.example.compose.R
+import com.example.compose.domain.VkLessons.FeedPost
+import com.example.compose.domain.VkLessons.StatisticItem
+import com.example.compose.domain.VkLessons.StatisticType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 
 class NewsFeedViewModel : ViewModel() {
 

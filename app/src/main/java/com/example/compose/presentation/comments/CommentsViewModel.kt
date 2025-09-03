@@ -3,9 +3,9 @@ package com.example.compose.presentation.comments
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.example.compose.domain.FeedPost
-import com.example.compose.domain.PostComment
-import com.example.compose.ui.theme.CommentsScreenState
+import com.example.compose.domain.VkLessons.FeedPost
+import com.example.compose.domain.VkLessons.PostComment
+import com.example.compose.ui.theme.VkLessons.CommentsScreenState
 
 class CommentsViewModel(
     feedPost: FeedPost

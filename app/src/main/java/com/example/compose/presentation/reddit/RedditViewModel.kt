@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.compose.data.RedditPost
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
+import com.example.compose.domain.useCases.LoadCommentsUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
 import com.example.compose.domain.useCases.SaveTokenUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,6 @@ class RedditViewModel(
     val hasToken: StateFlow<Boolean> = _hasToken
 
 
-
     fun onTokenReceived(token: String) {
         saveTokenUseCase(token)
         _hasToken.value = true
@@ -36,6 +36,7 @@ class RedditViewModel(
         clearTokenUseCase()
         _hasToken.value = false
     }
+
 
 
     fun loadPosts(subreddit: String = "kotlin") {

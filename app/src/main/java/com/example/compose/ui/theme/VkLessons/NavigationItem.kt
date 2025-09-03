@@ -1,4 +1,4 @@
-package com.example.compose.ui.theme
+package com.example.compose.ui.theme.VkLessons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
@@ -6,7 +6,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.compose.R
-import com.example.compose.navigation.Screen
+import com.example.compose.navigationVk.Screen
 
 sealed class NavigationItem(
     val screen: Screen,

@@ -1,4 +1,4 @@
-package com.example.compose.navigation
+package com.example.compose.navigationVk
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController

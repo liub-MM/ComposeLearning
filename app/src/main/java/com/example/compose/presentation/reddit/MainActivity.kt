@@ -10,7 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,8 +19,12 @@ import com.example.compose.data.repository.RedditRepositoryImpl
 import com.example.compose.data.repository.TokenRepositoryImpl
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
+import com.example.compose.domain.useCases.LoadCommentsUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
 import com.example.compose.domain.useCases.SaveTokenUseCase
+import com.example.compose.presentation.reddit.navigation.RedditNavGraph
+import com.example.compose.presentation.reddit.navigation.ScreenReddit
+import com.example.compose.presentation.reddit.navigation.rememberNavigationState
 import com.example.compose.ui.theme.ComposeTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,14 +32,16 @@ class MainActivity : ComponentActivity() {
 
     private val redirectUri = "myapp://auth"
     private lateinit var redditViewModel: RedditViewModel
+    private lateinit var redditCommentsViewModel: RedditCommentsViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+
         val tokenRepository = TokenRepositoryImpl(this)
         val redditRepository = RedditRepositoryImpl()
 
-        // 2. Створюємо useCases на основі репозиторіїв
+
         val clearTokenUseCase = ClearTokenUseCase(tokenRepository)
         val getTokenUseCase = GetTokenUseCase(tokenRepository)
         val saveTokenUseCase = SaveTokenUseCase(tokenRepository)
@@ -49,21 +54,23 @@ class MainActivity : ComponentActivity() {
             loadPostUseCase
         )
 
+        val loadCommentsUseCase = LoadCommentsUseCase(redditRepository)
+        val commentsFactory = RedditCommentsViewModelFactory(loadCommentsUseCase)
+
         redditViewModel = ViewModelProvider(this, factory)[RedditViewModel::class.java]
+        redditCommentsViewModel = ViewModelProvider(this, commentsFactory)[RedditCommentsViewModel::class.java]
 
 
         setContent {
-
-
             ComposeTheme {
-
+                val navState = rememberNavigationState()
                 val hasToken by redditViewModel.hasToken.collectAsState()
+                val posts by redditViewModel.posts.collectAsState()
                 Box(
                     modifier = Modifier.Companion
                         .fillMaxSize()
                         .background(color = Color.Companion.White)
                 ) {
-
 
                     if (!hasToken) {
                         LoginScreen {
@@ -71,18 +78,27 @@ class MainActivity : ComponentActivity() {
                         }
 
                     } else {
-                        val posts by redditViewModel.posts.collectAsState()
-                        LaunchedEffect(hasToken) {
-                            if (hasToken) {
-                                redditViewModel.loadPosts()
+                        redditViewModel.loadPosts()
+                        RedditNavGraph(
+                            navHostController = navState.navHostController,
+                            commentsScreenContent = { postId ->
+                                RedditCommentsScreen(
+                                    postId = postId,
+                                    viewModel = redditCommentsViewModel
+                                ) { }
+                            },
+                            postsScreenContent = {
+                                RedditScreen(
+                                    posts = posts,
+                                    onCommentsClick = { post ->
+                                        navState.navigateTo("${ScreenReddit.ROUTE_COMMENTS}/${post.id}")
+                                    }) {
+                                    redditViewModel.logout()
+                                }
                             }
-                        }
-                        RedditScreen(posts, onLogoutClick = {
-                            redditViewModel.logout()
-                        }) {
+                        )
 
 
-                        }
                     }
                 }
             }
@@ -114,7 +130,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 params["error"] == "access_denied" -> {
-                    redditViewModel.logout() // або просто залишаємо на loginScreen
+                    redditViewModel.logout()
                     Log.d("AUTH", "User denied access")
                 }
             }

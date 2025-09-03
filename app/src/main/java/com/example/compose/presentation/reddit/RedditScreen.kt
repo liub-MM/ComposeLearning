@@ -2,7 +2,6 @@ package com.example.compose.presentation.reddit
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compose.R
 import com.example.compose.data.RedditPost
@@ -29,15 +27,15 @@ import com.example.compose.data.RedditPost
 @Composable
 fun RedditScreen(
     posts: List<RedditPost>,
+    onCommentsClick: (RedditPost) -> Unit,
     onLogoutClick: () -> Unit,
-    onCommentsClick: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
             .padding(10.dp)
     ) {
         items(posts) { post ->
-            RedditPostCard(post, onCommentsClick = {onCommentsClick()} )
+            RedditPostCard(onCommentsClick = { onCommentsClick(post) },post )
         }
     }
     Button(onClick = { onLogoutClick() }) {
@@ -48,10 +46,10 @@ fun RedditScreen(
 
 @Composable
 private fun RedditPostCard(
+    onCommentsClick: (RedditPost) -> Unit,
     post: RedditPost,
-    onCommentsClick: () -> Unit
-    ) {
-    Column() {
+) {
+    Column {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -84,14 +82,14 @@ private fun RedditPostCard(
                     .padding(8.dp)
             ) {
                 Button(
-                    onClick = onCommentsClick
+                    onClick = { onCommentsClick(post) }
                 ) {
                     Image(
                         modifier = Modifier.size(30.dp),
                         painter = painterResource(R.drawable.ic_comment),
                         contentDescription = null
                     )
-                    Text(" comments")
+                    Text(" comments , ${post.num_comments}")
 
                 }
 

@@ -1,4 +1,4 @@
-package com.example.compose.domain
+package com.example.compose.domain.VkLessons
 
 import com.example.compose.R
 

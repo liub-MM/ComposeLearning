@@ -1,4 +1,4 @@
-package com.example.compose.domain
+package com.example.compose.domain.VkLessons
 
 data class StatisticItem(
     val statisticType: StatisticType,
