@@ -1,6 +1,5 @@
 package com.example.compose.presentation.reddit
 
-import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.compose.data.RedditComment
@@ -17,9 +16,9 @@ class RedditCommentsViewModel(
     val comments : StateFlow <List<RedditComment>> = _comments
 
 
-    fun openComments(subreddit : String ,postId: String) {
+    fun loadComments(subreddit : String, postId: String) {
         viewModelScope.launch {
-            _comments.value = loadCommentsUseCase(subreddit,postId)
+            _comments.value = loadCommentsUseCase(postId = postId, subreddit = subreddit)
         }
     }
 }

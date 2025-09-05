@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import com.example.compose.domain.useCases.GetTokenUseCase
 import com.example.compose.domain.useCases.LoadCommentsUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
 import com.example.compose.domain.useCases.SaveTokenUseCase
+import com.example.compose.domain.useCases.VoteUseCase
 import com.example.compose.presentation.reddit.navigation.RedditNavGraph
 import com.example.compose.presentation.reddit.navigation.ScreenReddit
 import com.example.compose.presentation.reddit.navigation.rememberNavigationState
@@ -46,19 +48,26 @@ class MainActivity : ComponentActivity() {
         val getTokenUseCase = GetTokenUseCase(tokenRepository)
         val saveTokenUseCase = SaveTokenUseCase(tokenRepository)
         val loadPostUseCase = LoadPostUseCase(redditRepository)
+        val voteUseCase = VoteUseCase(redditRepository)
 
         val factory = RedditViewModelFactory(
             clearTokenUseCase,
             getTokenUseCase,
             saveTokenUseCase,
-            loadPostUseCase
+            loadPostUseCase,
+            voteUseCase
         )
 
         val loadCommentsUseCase = LoadCommentsUseCase(redditRepository)
         val commentsFactory = RedditCommentsViewModelFactory(loadCommentsUseCase)
 
         redditViewModel = ViewModelProvider(this, factory)[RedditViewModel::class.java]
-        redditCommentsViewModel = ViewModelProvider(this, commentsFactory)[RedditCommentsViewModel::class.java]
+        if (getTokenUseCase() != null) {
+            redditViewModel.onTokenReceived(getTokenUseCase()!!)
+        }
+
+        redditCommentsViewModel =
+            ViewModelProvider(this, commentsFactory)[RedditCommentsViewModel::class.java]
 
 
         setContent {
@@ -78,7 +87,9 @@ class MainActivity : ComponentActivity() {
                         }
 
                     } else {
-                        redditViewModel.loadPosts()
+                        LaunchedEffect(Unit) {
+                            redditViewModel.loadPosts()
+                        }
                         RedditNavGraph(
                             navHostController = navState.navHostController,
                             commentsScreenContent = { postId ->
@@ -90,11 +101,19 @@ class MainActivity : ComponentActivity() {
                             postsScreenContent = {
                                 RedditScreen(
                                     posts = posts,
+                                    onLikeClick = { post ->
+                                        if (post.likes == true) {
+                                            redditViewModel.votePost(post, 0)
+                                            Log.d("viewm", "123")
+                                        } else {
+                                            redditViewModel.votePost(post, 1)
+
+                                        }
+                                    },
+                                    onLogoutClick = { redditViewModel.logout() },
                                     onCommentsClick = { post ->
                                         navState.navigateTo("${ScreenReddit.ROUTE_COMMENTS}/${post.id}")
-                                    }) {
-                                    redditViewModel.logout()
-                                }
+                                    })
                             }
                         )
 
@@ -162,3 +181,7 @@ class MainActivity : ComponentActivity() {
 
 
 }
+
+
+
+

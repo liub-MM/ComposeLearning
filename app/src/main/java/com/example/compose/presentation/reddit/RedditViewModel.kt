@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.compose.data.RedditPost
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
-import com.example.compose.domain.useCases.LoadCommentsUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
 import com.example.compose.domain.useCases.SaveTokenUseCase
+import com.example.compose.domain.useCases.VoteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -18,6 +18,7 @@ class RedditViewModel(
     private val getTokenUseCase: GetTokenUseCase,
     private val saveTokenUseCase: SaveTokenUseCase,
     private val loadPostUseCase: LoadPostUseCase,
+    private val voteUseCase: VoteUseCase,
 ) : ViewModel() {
 
     private val _posts = MutableStateFlow<List<RedditPost>>(emptyList())
@@ -37,9 +38,37 @@ class RedditViewModel(
         _hasToken.value = false
     }
 
+    fun votePost(post: RedditPost, dir: Int) {
+        viewModelScope.launch {
+
+            val token = getTokenUseCase.invoke() ?: return@launch
+            Log.d("VIEW", token)
+            val success = voteUseCase(token, post, dir)
+            if (success) {
+                val updated = post.copy(
+                    ups = when (dir) {
+                        1 -> post.ups + 1
+                        -1 -> post.ups - 1
+                        else -> post.ups
+                    },
+                    likes = when (dir) {
+                        1 -> true
+                        -1 -> false
+                        else -> null
+                    }
+                )
+                _posts.value = _posts.value.map {
+                    if (it.id == post.id) updated else it
+                }
+                loadPosts()
+            }
 
 
-    fun loadPosts(subreddit: String = "kotlin") {
+        }
+    }
+
+
+    fun loadPosts(subreddit: String = "boxing") {
         viewModelScope.launch {
             try {
                 val posts = loadPostUseCase.invoke(subreddit)

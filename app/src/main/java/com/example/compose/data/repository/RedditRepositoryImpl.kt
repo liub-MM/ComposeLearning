@@ -23,4 +23,10 @@ class RedditRepositoryImpl : RedditRepository {
             child.data as? RedditComment
         }
     }
+
+    override suspend fun vote(token: String,post: RedditPost, dir: Int) : Boolean {
+        val fullname = "t3_${post.id}"
+        val response = ApiFactory.api.vote("bearer $token", fullname, dir)
+        return response.isSuccessful
+    }
 }

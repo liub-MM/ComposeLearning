@@ -4,7 +4,7 @@ import com.example.compose.data.RedditPost
 import com.example.compose.data.repository.RedditRepository
 import com.example.compose.data.repository.RedditRepositoryImpl
 
-class LoadPostUseCase(private val repositoryImpl: RedditRepositoryImpl) {
+class LoadPostUseCase(private val repositoryImpl: RedditRepository) {
    suspend operator fun invoke(subreddit : String) : List<RedditPost> {
         return repositoryImpl.loadPosts(subreddit)
     }

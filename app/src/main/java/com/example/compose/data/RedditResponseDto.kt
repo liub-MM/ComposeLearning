@@ -13,4 +13,6 @@ data class RedditPost(
     val selftext: String,
     val author: String,
     val num_comments: Int,
+    val ups : Int,
+    val likes: Boolean?
 )
