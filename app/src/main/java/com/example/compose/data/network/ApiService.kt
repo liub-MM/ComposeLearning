@@ -19,6 +19,14 @@ interface ApiService {
         @Query("limit") limit : Int
     ) : retrofit2.Response<RedditListingResponse>
 
+    @GET("/r/{subreddit}/new.json")
+    suspend fun getPostsAuth(
+        @Header("Authorization") auth: String,
+        @Path("subreddit") subreddit: String,
+        @Query("limit") limit: Int
+    ): Response<RedditListingResponse>
+
+
 
     @GET("/r/{subreddit}/comments/{postId}.json")
     suspend fun getComments(

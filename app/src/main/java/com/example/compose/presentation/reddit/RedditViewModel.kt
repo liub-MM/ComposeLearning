@@ -24,6 +24,7 @@ class RedditViewModel(
     private val _posts = MutableStateFlow<List<RedditPost>>(emptyList())
     val posts: StateFlow<List<RedditPost>> = _posts
 
+
     private val _hasToken = MutableStateFlow(getTokenUseCase() != null)
     val hasToken: StateFlow<Boolean> = _hasToken
 
@@ -38,6 +39,14 @@ class RedditViewModel(
         _hasToken.value = false
     }
 
+    private var _sub = MutableStateFlow<String>("boxing")
+    var sub: StateFlow<String> = _sub
+
+
+    fun setSubreddit(newSub: String) {
+        _sub.value = newSub
+    }
+
     fun votePost(post: RedditPost, dir: Int) {
         viewModelScope.launch {
 
@@ -45,6 +54,8 @@ class RedditViewModel(
             Log.d("VIEW", token)
             val success = voteUseCase(token, post, dir)
             if (success) {
+                Log.d("success", "succsess $post")
+
                 val updated = post.copy(
                     ups = when (dir) {
                         1 -> post.ups + 1
@@ -52,15 +63,20 @@ class RedditViewModel(
                         else -> post.ups
                     },
                     likes = when (dir) {
-                        1 -> true
-                        -1 -> false
+                        1 -> false
+                        -1 -> true
                         else -> null
                     }
                 )
                 _posts.value = _posts.value.map {
                     if (it.id == post.id) updated else it
                 }
-                loadPosts()
+                // delay(1000)
+                val subred = _sub.value
+                loadPosts(subred)
+            } else {
+                Log.d("success", "$success $dir $post")
+
             }
 
 
@@ -68,10 +84,11 @@ class RedditViewModel(
     }
 
 
-    fun loadPosts(subreddit: String = "boxing") {
+    fun loadPosts(subreddit: String) {
         viewModelScope.launch {
             try {
-                val posts = loadPostUseCase.invoke(subreddit)
+                val token = getTokenUseCase.invoke()
+                val posts = loadPostUseCase.invoke(subreddit, token)
                 _posts.value = posts
             } catch (e: Exception) {
                 Log.d("RedditViewModel", "Exception: ${e.message}", e)

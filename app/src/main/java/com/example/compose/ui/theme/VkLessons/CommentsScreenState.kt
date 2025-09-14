@@ -1,7 +1,7 @@
 package com.example.compose.ui.theme.VkLessons
 
-import com.example.compose.domain.VkLessons.FeedPost
-import com.example.compose.domain.VkLessons.PostComment
+import com.example.compose.ui.theme.VkLessons.VkLessons.FeedPost
+import com.example.compose.ui.theme.VkLessons.VkLessons.PostComment
 
 sealed class CommentsScreenState {
     object Initial : CommentsScreenState()

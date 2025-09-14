@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
                 val navState = rememberNavigationState()
                 val hasToken by redditViewModel.hasToken.collectAsState()
                 val posts by redditViewModel.posts.collectAsState()
+                var subr = redditViewModel.sub.collectAsState()
                 Box(
                     modifier = Modifier.Companion
                         .fillMaxSize()
@@ -88,14 +89,20 @@ class MainActivity : ComponentActivity() {
 
                     } else {
                         LaunchedEffect(Unit) {
-                            redditViewModel.loadPosts()
+                            redditViewModel.loadPosts(subr.value)
                         }
                         RedditNavGraph(
                             navHostController = navState.navHostController,
                             commentsScreenContent = { postId ->
                                 RedditCommentsScreen(
                                     postId = postId,
-                                    viewModel = redditCommentsViewModel
+                                    viewModel = redditCommentsViewModel,
+                                    loadComments = {
+                                        redditCommentsViewModel.loadComments(
+                                            subreddit = subr.value,
+                                            postId = postId
+                                        )
+                                    }
                                 ) { }
                             },
                             postsScreenContent = {
@@ -104,13 +111,18 @@ class MainActivity : ComponentActivity() {
                                     onLikeClick = { post ->
                                         if (post.likes == true) {
                                             redditViewModel.votePost(post, 0)
-                                            Log.d("viewm", "123")
                                         } else {
                                             redditViewModel.votePost(post, 1)
 
                                         }
                                     },
                                     onLogoutClick = { redditViewModel.logout() },
+                                    onSearch = { subreddit ->
+                                        if (subreddit.isNotEmpty()) {
+                                            redditViewModel.setSubreddit(subreddit)
+                                            redditViewModel.loadPosts(subreddit)
+                                        }
+                                    },
                                     onCommentsClick = { post ->
                                         navState.navigateTo("${ScreenReddit.ROUTE_COMMENTS}/${post.id}")
                                     })

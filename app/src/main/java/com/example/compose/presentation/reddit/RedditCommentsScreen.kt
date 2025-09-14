@@ -23,6 +23,7 @@ import com.example.compose.data.RedditComment
 fun RedditCommentsScreen(
     postId: String,
     viewModel: RedditCommentsViewModel,
+    loadComments : (String) -> Unit,
     onBackClick: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -30,7 +31,7 @@ fun RedditCommentsScreen(
 
 
         LaunchedEffect(postId) {
-            viewModel.loadComments("boxing", postId)
+            loadComments(postId)
         }
 
 

@@ -1,4 +1,4 @@
-package com.example.compose.data.repository
+package com.example.compose.domain.repository
 
 interface TokenRepository {
     fun saveToken(token: String)

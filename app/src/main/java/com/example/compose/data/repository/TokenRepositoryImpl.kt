@@ -1,6 +1,7 @@
 package com.example.compose.data.repository
 
 import android.content.Context
+import com.example.compose.domain.repository.TokenRepository
 
 class TokenRepositoryImpl(private val context: Context) : TokenRepository {
 

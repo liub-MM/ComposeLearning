@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.compose.R
-import com.example.compose.domain.VkLessons.FeedPost
-import com.example.compose.domain.VkLessons.StatisticItem
-import com.example.compose.domain.VkLessons.StatisticType
+import com.example.compose.ui.theme.VkLessons.VkLessons.FeedPost
+import com.example.compose.ui.theme.VkLessons.VkLessons.StatisticItem
+import com.example.compose.ui.theme.VkLessons.VkLessons.StatisticType
 import com.example.compose.navigationVk.AppNavGraph
 import com.example.compose.navigationVk.rememberNavigationState
 

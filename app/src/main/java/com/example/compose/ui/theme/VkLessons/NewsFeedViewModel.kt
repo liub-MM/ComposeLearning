@@ -2,9 +2,9 @@ package com.example.compose.ui.theme.VkLessons
 
 import androidx.lifecycle.ViewModel
 import com.example.compose.R
-import com.example.compose.domain.VkLessons.FeedPost
-import com.example.compose.domain.VkLessons.StatisticItem
-import com.example.compose.domain.VkLessons.StatisticType
+import com.example.compose.ui.theme.VkLessons.VkLessons.FeedPost
+import com.example.compose.ui.theme.VkLessons.VkLessons.StatisticItem
+import com.example.compose.ui.theme.VkLessons.VkLessons.StatisticType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.compose.presentation.comments.CommentsViewModel
 import com.example.compose.presentation.comments.CommentsViewModelFactory
-import com.example.compose.domain.VkLessons.FeedPost
-import com.example.compose.domain.VkLessons.PostComment
+import com.example.compose.ui.theme.VkLessons.VkLessons.FeedPost
+import com.example.compose.ui.theme.VkLessons.VkLessons.PostComment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
