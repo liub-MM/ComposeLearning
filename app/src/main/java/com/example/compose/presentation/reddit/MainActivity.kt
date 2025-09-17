@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
 
                     } else {
                         LaunchedEffect(Unit) {
-                            redditViewModel.loadPosts(subr.value)
+                           redditViewModel.loadPosts(subr.value)
                         }
                         RedditNavGraph(
                             navHostController = navState.navHostController,
@@ -128,12 +128,9 @@ class MainActivity : ComponentActivity() {
                                     })
                             }
                         )
-
-
                     }
                 }
             }
-
         }
     }
 

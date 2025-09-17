@@ -2,7 +2,7 @@ package com.example.compose.presentation.reddit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.compose.data.RedditComment
+import com.example.compose.domain.entity.RedditComment
 import com.example.compose.domain.useCases.LoadCommentsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

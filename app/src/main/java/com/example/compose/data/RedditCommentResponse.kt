@@ -10,10 +10,10 @@ data class RedditCommentListing(
 )
 
 data class RedditCommentContainer(
-    val data: RedditComment
+    val data: RedditCommentDto
 )
 
-data class RedditComment(
+data class RedditCommentDto(
     val id: String,
     val author: String,
     val body: String,

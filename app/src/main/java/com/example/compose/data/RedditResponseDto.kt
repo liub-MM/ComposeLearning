@@ -6,8 +6,8 @@ data class RedditListingData(
     val after: String?,
 )
 
-data class RedditPostContainer(val data: RedditPost)
-data class RedditPost(
+data class RedditPostContainer(val data: RedditPostDto)
+data class RedditPostDto(
     val id: String,
     val title: String,
     val selftext: String?,

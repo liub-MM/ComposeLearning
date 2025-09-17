@@ -31,9 +31,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.compose.R
-import com.example.compose.data.RedditPost
+import com.example.compose.domain.entity.RedditPost
 
 
 @Composable
@@ -41,7 +40,7 @@ fun RedditScreen(
     posts: List<RedditPost>,
     onCommentsClick: (RedditPost) -> Unit,
     onLogoutClick: () -> Unit,
-    onSearch : (String) -> Unit,
+    onSearch: (String) -> Unit,
     onLikeClick: (RedditPost) -> Unit,
 ) {
     Column(modifier = Modifier.padding(10.dp)) {
@@ -61,7 +60,7 @@ fun RedditScreen(
                 ),
                 keyboardActions = KeyboardActions(
                     onSearch = {
-                        if (text.isNotBlank()){
+                        if (text.isNotBlank()) {
                             onSearch(text)
                         }
                     }

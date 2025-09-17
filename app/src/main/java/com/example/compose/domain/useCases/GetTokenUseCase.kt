@@ -1,10 +1,9 @@
 package com.example.compose.domain.useCases
 
 import com.example.compose.domain.repository.TokenRepository
-import com.example.compose.data.repository.TokenRepositoryImpl
 
-class GetTokenUseCase(private val repositoryImpl: TokenRepository) {
+class GetTokenUseCase(private val repository: TokenRepository) {
     operator fun invoke(): String? {
-        return repositoryImpl.getToken()
+        return repository.getToken()
     }
 }

@@ -3,7 +3,8 @@ package com.example.compose.presentation.reddit
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.compose.data.RedditPost
+import com.example.compose.data.mapper.Mapper
+import com.example.compose.domain.entity.RedditPost
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
@@ -11,6 +12,7 @@ import com.example.compose.domain.useCases.SaveTokenUseCase
 import com.example.compose.domain.useCases.VoteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 class RedditViewModel(
@@ -69,7 +71,7 @@ class RedditViewModel(
                     }
                 )
                 _posts.value = _posts.value.map {
-                    if (it.id == post.id) updated else it
+                    (if (it.id == post.id) updated else it) as RedditPost
                 }
                 // delay(1000)
                 val subred = _sub.value
@@ -83,13 +85,14 @@ class RedditViewModel(
         }
     }
 
-
+    private val mapper = Mapper()
     fun loadPosts(subreddit: String) {
         viewModelScope.launch {
             try {
                 val token = getTokenUseCase.invoke()
-                val posts = loadPostUseCase.invoke(subreddit, token)
-                _posts.value = posts
+                loadPostUseCase.invoke(subreddit, token).filter { it.isNotEmpty() }.collect {
+                    _posts.value = it
+                }
             } catch (e: Exception) {
                 Log.d("RedditViewModel", "Exception: ${e.message}", e)
                 _posts.value = emptyList()
