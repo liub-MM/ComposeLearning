@@ -16,14 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModelProvider
-import com.example.compose.data.repository.RedditRepositoryImpl
-import com.example.compose.data.repository.TokenRepositoryImpl
-import com.example.compose.domain.useCases.ClearTokenUseCase
-import com.example.compose.domain.useCases.GetTokenUseCase
-import com.example.compose.domain.useCases.LoadCommentsUseCase
-import com.example.compose.domain.useCases.LoadPostUseCase
-import com.example.compose.domain.useCases.SaveTokenUseCase
-import com.example.compose.domain.useCases.VoteUseCase
 import com.example.compose.presentation.reddit.navigation.RedditNavGraph
 import com.example.compose.presentation.reddit.navigation.ScreenReddit
 import com.example.compose.presentation.reddit.navigation.rememberNavigationState
@@ -40,32 +32,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
 
-        val tokenRepository = TokenRepositoryImpl(this)
-        val redditRepository = RedditRepositoryImpl()
-
-
-        val clearTokenUseCase = ClearTokenUseCase(tokenRepository)
-        val getTokenUseCase = GetTokenUseCase(tokenRepository)
-        val saveTokenUseCase = SaveTokenUseCase(tokenRepository)
-        val loadPostUseCase = LoadPostUseCase(redditRepository)
-        val voteUseCase = VoteUseCase(redditRepository)
-
-        val factory = RedditViewModelFactory(
-            clearTokenUseCase,
-            getTokenUseCase,
-            saveTokenUseCase,
-            loadPostUseCase,
-            voteUseCase
-        )
-
-        val loadCommentsUseCase = LoadCommentsUseCase(redditRepository)
-        val commentsFactory = RedditCommentsViewModelFactory(loadCommentsUseCase)
+        val factory = RedditViewModelFactory(application)
+        val commentsFactory = RedditCommentsViewModelFactory()
 
         redditViewModel = ViewModelProvider(this, factory)[RedditViewModel::class.java]
-        if (getTokenUseCase() != null) {
-            redditViewModel.onTokenReceived(getTokenUseCase()!!)
-        }
-
         redditCommentsViewModel =
             ViewModelProvider(this, commentsFactory)[RedditCommentsViewModel::class.java]
 
@@ -75,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 val navState = rememberNavigationState()
                 val hasToken by redditViewModel.hasToken.collectAsState()
                 val posts by redditViewModel.posts.collectAsState()
-                var subr = redditViewModel.sub.collectAsState()
+                val subr = redditViewModel.sub.collectAsState()
                 Box(
                     modifier = Modifier.Companion
                         .fillMaxSize()
@@ -89,7 +59,7 @@ class MainActivity : ComponentActivity() {
 
                     } else {
                         LaunchedEffect(Unit) {
-                           redditViewModel.loadPosts(subr.value)
+                            redditViewModel.loadPosts(subr.value)
                         }
                         RedditNavGraph(
                             navHostController = navState.navHostController,

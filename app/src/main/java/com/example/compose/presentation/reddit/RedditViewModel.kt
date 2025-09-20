@@ -1,9 +1,13 @@
 package com.example.compose.presentation.reddit
 
+import android.app.Application
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.compose.data.mapper.Mapper
+import com.example.compose.data.repository.RedditRepositoryImpl
+import com.example.compose.data.repository.TokenRepositoryImpl
 import com.example.compose.domain.entity.RedditPost
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
@@ -15,13 +19,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
+
 class RedditViewModel(
-    private val clearTokenUseCase: ClearTokenUseCase,
-    private val getTokenUseCase: GetTokenUseCase,
-    private val saveTokenUseCase: SaveTokenUseCase,
-    private val loadPostUseCase: LoadPostUseCase,
-    private val voteUseCase: VoteUseCase,
-) : ViewModel() {
+   application: Application
+) : AndroidViewModel(application) {
+
+
+    val redditRepository = RedditRepositoryImpl()
+    val tokenRepository = TokenRepositoryImpl(
+        context = application
+    )
+
+    private val clearTokenUseCase=   ClearTokenUseCase(tokenRepository)
+    private val getTokenUseCase= GetTokenUseCase(tokenRepository)
+    private val saveTokenUseCase= SaveTokenUseCase(tokenRepository)
+    private val loadPostUseCase= LoadPostUseCase(redditRepository)
+    private val voteUseCase = VoteUseCase(redditRepository)
 
     private val _posts = MutableStateFlow<List<RedditPost>>(emptyList())
     val posts: StateFlow<List<RedditPost>> = _posts
