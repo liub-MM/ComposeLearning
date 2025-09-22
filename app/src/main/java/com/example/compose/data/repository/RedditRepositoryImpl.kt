@@ -9,9 +9,10 @@ import com.example.compose.domain.repository.RedditRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
+import javax.inject.Inject
 
-private val mapper = Mapper()
-class RedditRepositoryImpl : RedditRepository {
+
+class RedditRepositoryImpl @Inject constructor(val mapper : Mapper) : RedditRepository {
     override fun loadPosts(subreddit: String, token: String?): Flow<List<RedditPost>> = flow {
         val response = if (token != null) {
             ApiFactory.api.getPostsAuth("bearer $token", subreddit, limit = 20)

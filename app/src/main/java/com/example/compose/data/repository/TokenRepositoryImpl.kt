@@ -2,8 +2,12 @@ package com.example.compose.data.repository
 
 import android.content.Context
 import com.example.compose.domain.repository.TokenRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
-class TokenRepositoryImpl(private val context: Context) : TokenRepository {
+class TokenRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context
+) : TokenRepository {
 
     private val prefs = context.getSharedPreferences("reddit_prefs", Context.MODE_PRIVATE)
 

@@ -1,40 +1,30 @@
 package com.example.compose.presentation.reddit
 
-import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.compose.data.mapper.Mapper
-import com.example.compose.data.repository.RedditRepositoryImpl
-import com.example.compose.data.repository.TokenRepositoryImpl
 import com.example.compose.domain.entity.RedditPost
 import com.example.compose.domain.useCases.ClearTokenUseCase
 import com.example.compose.domain.useCases.GetTokenUseCase
 import com.example.compose.domain.useCases.LoadPostUseCase
 import com.example.compose.domain.useCases.SaveTokenUseCase
 import com.example.compose.domain.useCases.VoteUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@HiltViewModel
+class RedditViewModel @Inject constructor(
+    private val clearTokenUseCase: ClearTokenUseCase,
+    private val getTokenUseCase: GetTokenUseCase,
+    private val saveTokenUseCase: SaveTokenUseCase,
+    private val loadPostUseCase: LoadPostUseCase,
+    private val voteUseCase: VoteUseCase,
+) : ViewModel() {
 
-class RedditViewModel(
-   application: Application
-) : AndroidViewModel(application) {
-
-
-    val redditRepository = RedditRepositoryImpl()
-    val tokenRepository = TokenRepositoryImpl(
-        context = application
-    )
-
-    private val clearTokenUseCase=   ClearTokenUseCase(tokenRepository)
-    private val getTokenUseCase= GetTokenUseCase(tokenRepository)
-    private val saveTokenUseCase= SaveTokenUseCase(tokenRepository)
-    private val loadPostUseCase= LoadPostUseCase(redditRepository)
-    private val voteUseCase = VoteUseCase(redditRepository)
 
     private val _posts = MutableStateFlow<List<RedditPost>>(emptyList())
     val posts: StateFlow<List<RedditPost>> = _posts
@@ -54,7 +44,7 @@ class RedditViewModel(
         _hasToken.value = false
     }
 
-    private var _sub = MutableStateFlow<String>("boxing")
+    private var _sub = MutableStateFlow("boxing")
     var sub: StateFlow<String> = _sub
 
 
@@ -69,7 +59,7 @@ class RedditViewModel(
             Log.d("VIEW", token)
             val success = voteUseCase(token, post, dir)
             if (success) {
-                Log.d("success", "succsess $post")
+                Log.d("success", "success $post")
 
                 val updated = post.copy(
                     ups = when (dir) {
@@ -84,13 +74,13 @@ class RedditViewModel(
                     }
                 )
                 _posts.value = _posts.value.map {
-                    (if (it.id == post.id) updated else it) as RedditPost
+                    (if (it.id == post.id) updated else it)
                 }
                 // delay(1000)
-                val subred = _sub.value
-                loadPosts(subred)
+                val subreddit = _sub.value
+                loadPosts(subreddit)
             } else {
-                Log.d("success", "$success $dir $post")
+                Log.d("success", "false $dir $post")
 
             }
 
@@ -98,7 +88,6 @@ class RedditViewModel(
         }
     }
 
-    private val mapper = Mapper()
     fun loadPosts(subreddit: String) {
         viewModelScope.launch {
             try {

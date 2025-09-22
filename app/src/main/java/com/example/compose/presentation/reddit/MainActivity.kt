@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,30 +17,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.compose.presentation.reddit.navigation.RedditNavGraph
 import com.example.compose.presentation.reddit.navigation.ScreenReddit
 import com.example.compose.presentation.reddit.navigation.rememberNavigationState
 import com.example.compose.ui.theme.ComposeTheme
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
 
     private val redirectUri = "myapp://auth"
-    private lateinit var redditViewModel: RedditViewModel
-    private lateinit var redditCommentsViewModel: RedditCommentsViewModel
+    private val redditViewModel: RedditViewModel by viewModels()
+    private val redditCommentsViewModel: RedditCommentsViewModel by viewModels()
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-
-        val factory = RedditViewModelFactory(application)
-        val commentsFactory = RedditCommentsViewModelFactory()
-
-        redditViewModel = ViewModelProvider(this, factory)[RedditViewModel::class.java]
-        redditCommentsViewModel =
-            ViewModelProvider(this, commentsFactory)[RedditCommentsViewModel::class.java]
-
-
         setContent {
             ComposeTheme {
                 val navState = rememberNavigationState()

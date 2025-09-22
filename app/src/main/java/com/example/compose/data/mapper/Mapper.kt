@@ -4,8 +4,9 @@ import com.example.compose.data.RedditCommentDto
 import com.example.compose.data.RedditPostDto
 import com.example.compose.domain.entity.RedditComment
 import com.example.compose.domain.entity.RedditPost
+import javax.inject.Inject
 
-class Mapper {
+class Mapper @Inject constructor() {
 
     fun mapRedditPostDtoToRedditPost(posts: List<RedditPostDto>): List<RedditPost> {
         val redditPosts = mutableListOf<RedditPost>()
