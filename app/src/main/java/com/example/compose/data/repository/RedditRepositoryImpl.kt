@@ -15,6 +15,7 @@ import javax.inject.Inject
 class RedditRepositoryImpl @Inject constructor(val mapper : Mapper) : RedditRepository {
     override fun loadPosts(subreddit: String, token: String?): Flow<List<RedditPost>> = flow {
         val response = if (token != null) {
+
             ApiFactory.api.getPostsAuth("bearer $token", subreddit, limit = 20)
         } else {
             ApiFactory.api.getPosts(subreddit, limit = 5)

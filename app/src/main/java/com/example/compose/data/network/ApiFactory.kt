@@ -8,6 +8,13 @@ import kotlin.getValue
 
 object ApiFactory {
 
+ /*   private val loggingInterceptor = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
+    private val okHttpClient = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .build()*/
 
     private val retrofit = Retrofit.Builder()
      .baseUrl("https://oauth.reddit.com/")

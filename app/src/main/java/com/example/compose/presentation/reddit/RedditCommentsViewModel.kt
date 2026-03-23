@@ -13,7 +13,6 @@ import javax.inject.Inject
 @HiltViewModel
 class RedditCommentsViewModel @Inject constructor(
     private val loadCommentsUseCase: LoadCommentsUseCase,
-
     ) : ViewModel() {
 
     private val _comments = MutableStateFlow<List<RedditComment>>(emptyList())

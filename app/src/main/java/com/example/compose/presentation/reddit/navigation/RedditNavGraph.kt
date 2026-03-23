@@ -16,7 +16,7 @@ fun RedditNavGraph(
         navHostController,
         startDestination = ScreenReddit.ROUTE_POSTS
     ) {
-        composable("${ScreenReddit.ROUTE_COMMENTS}/{postId}") { backStackEntry ->
+        composable("${ScreenReddit.ROUTE_COMMENTS}/{postId}") {backStackEntry ->
             val postId = backStackEntry.arguments?.getString("postId") ?: ""
             commentsScreenContent(postId)
         }

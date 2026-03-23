@@ -71,7 +71,9 @@ class MainActivity : ComponentActivity() {
                                             postId = postId
                                         )
                                     }
-                                ) { }
+                                ) {
+                                    navState.navigateTo(ScreenReddit.ROUTE_POSTS)
+                                }
                             },
                             postsScreenContent = {
                                 RedditScreen(

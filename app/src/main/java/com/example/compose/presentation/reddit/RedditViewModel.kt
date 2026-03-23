@@ -76,7 +76,6 @@ class RedditViewModel @Inject constructor(
                 _posts.value = _posts.value.map {
                     (if (it.id == post.id) updated else it)
                 }
-                // delay(1000)
                 val subreddit = _sub.value
                 loadPosts(subreddit)
             } else {
